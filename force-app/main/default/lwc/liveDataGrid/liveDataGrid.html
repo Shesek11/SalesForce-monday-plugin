@@ -1,0 +1,167 @@
+<template>
+    <!-- Header -->
+    <div class="grid-header slds-p-around_medium slds-grid slds-grid_align-spread slds-grid_vertical-center">
+        <div>
+            <h1 class="slds-text-heading_medium">Opportunities — Live Grid</h1>
+            <p class="slds-text-body_small slds-text-color_weak" if:true={subscription}>
+                Real-time sync active
+                <span class="live-dot"></span>
+            </p>
+        </div>
+        <div class="slds-grid slds-grid_vertical-center slds-grid_align-end">
+            <lightning-badge
+                label={recordCountLabel}
+                class="slds-m-right_small"
+            ></lightning-badge>
+            <lightning-button-icon
+                icon-name="utility:refresh"
+                alternative-text="Refresh"
+                title="Refresh"
+                onclick={handleRefresh}
+                class="slds-m-right_small"
+            ></lightning-button-icon>
+        </div>
+    </div>
+
+    <!-- Error Banner -->
+    <template if:true={error}>
+        <div class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_small" role="alert">
+            <span class="slds-assistive-text">error</span>
+            <p>{error}</p>
+        </div>
+    </template>
+
+    <!-- Loading Spinner -->
+    <template if:true={isLoading}>
+        <div class="slds-is-relative slds-p-around_xx-large">
+            <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+        </div>
+    </template>
+
+    <!-- Data Grid -->
+    <template if:false={isLoading}>
+        <div class="grid-container">
+            <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_fixed-layout grid-table">
+                <thead>
+                    <tr class="slds-line-height_reset">
+                        <th class="slds-text-title_caps col-name" scope="col">
+                            <div class="slds-truncate" title="Name">Name</div>
+                        </th>
+                        <th class="slds-text-title_caps col-stage" scope="col">
+                            <div class="slds-truncate" title="Stage">Stage</div>
+                        </th>
+                        <th class="slds-text-title_caps col-amount" scope="col">
+                            <div class="slds-truncate" title="Amount">Amount</div>
+                        </th>
+                        <th class="slds-text-title_caps col-close" scope="col">
+                            <div class="slds-truncate" title="Close Date">Close Date</div>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <template for:each={rows} for:item="row">
+                        <tr key={row.Id} class={row.rowClass} data-record-id={row.Id}>
+                            <!-- Name -->
+                            <td class="cell" data-field="Name" data-record-id={row.Id} onclick={handleCellClick}>
+                                <template if:true={row.editingName}>
+                                    <lightning-input
+                                        type="text"
+                                        value={row.Name}
+                                        variant="label-hidden"
+                                        label="Name"
+                                        data-field="Name"
+                                        data-record-id={row.Id}
+                                        onblur={handleCellBlur}
+                                        onkeydown={handleCellKeydown}
+                                        class="cell-input"
+                                    ></lightning-input>
+                                </template>
+                                <template if:false={row.editingName}>
+                                    <div class="slds-truncate cell-value" title={row.Name}>{row.Name}</div>
+                                </template>
+                            </td>
+
+                            <!-- Stage (Picklist) -->
+                            <td class="cell" data-field="StageName" data-record-id={row.Id} onclick={handleCellClick}>
+                                <template if:true={row.editingStageName}>
+                                    <lightning-combobox
+                                        value={row.StageName}
+                                        options={stageOptions}
+                                        variant="label-hidden"
+                                        label="Stage"
+                                        data-field="StageName"
+                                        data-record-id={row.Id}
+                                        onchange={handlePicklistChange}
+                                        onblur={handleCellBlur}
+                                        class="cell-input"
+                                    ></lightning-combobox>
+                                </template>
+                                <template if:false={row.editingStageName}>
+                                    <div class="slds-truncate cell-value">
+                                        <lightning-badge label={row.StageName} class={row.stageClass}></lightning-badge>
+                                    </div>
+                                </template>
+                            </td>
+
+                            <!-- Amount -->
+                            <td class="cell cell-amount" data-field="Amount" data-record-id={row.Id} onclick={handleCellClick}>
+                                <template if:true={row.editingAmount}>
+                                    <lightning-input
+                                        type="number"
+                                        value={row.Amount}
+                                        variant="label-hidden"
+                                        label="Amount"
+                                        formatter="currency"
+                                        step="0.01"
+                                        data-field="Amount"
+                                        data-record-id={row.Id}
+                                        onblur={handleCellBlur}
+                                        onkeydown={handleCellKeydown}
+                                        class="cell-input"
+                                    ></lightning-input>
+                                </template>
+                                <template if:false={row.editingAmount}>
+                                    <div class="slds-truncate cell-value" title={row.formattedAmount}>
+                                        {row.formattedAmount}
+                                    </div>
+                                </template>
+                            </td>
+
+                            <!-- Close Date -->
+                            <td class="cell" data-field="CloseDate" data-record-id={row.Id} onclick={handleCellClick}>
+                                <template if:true={row.editingCloseDate}>
+                                    <lightning-input
+                                        type="date"
+                                        value={row.CloseDate}
+                                        variant="label-hidden"
+                                        label="Close Date"
+                                        data-field="CloseDate"
+                                        data-record-id={row.Id}
+                                        onblur={handleCellBlur}
+                                        onkeydown={handleCellKeydown}
+                                        class="cell-input"
+                                    ></lightning-input>
+                                </template>
+                                <template if:false={row.editingCloseDate}>
+                                    <div class="slds-truncate cell-value" title={row.CloseDate}>
+                                        {row.CloseDate}
+                                    </div>
+                                </template>
+                            </td>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+        </div>
+    </template>
+
+    <!-- Toast-style notification for CDC updates -->
+    <template if:true={cdcToastMessage}>
+        <div class="cdc-toast slds-notify slds-notify_toast slds-theme_info" role="status">
+            <span class="slds-assistive-text">info</span>
+            <div class="slds-notify__content">
+                <p>{cdcToastMessage}</p>
+            </div>
+        </div>
+    </template>
+</template>

@@ -1,0 +1,18 @@
+# Salesforce DX
+.sfdx/
+.sf/
+
+# IDE
+.vscode/
+*.code-workspace
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Node (if LWC tests are added later)
+node_modules/
+package-lock.json
+
+# Logs
+*.log

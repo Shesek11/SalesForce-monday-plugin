@@ -1,0 +1,121 @@
+/* ─── Grid Container ──────────────────────────────────────── */
+.grid-header {
+    background: #ffffff;
+    border-bottom: 2px solid #0176d3;
+}
+
+.grid-container {
+    max-height: 70vh;
+    overflow-y: auto;
+    border: 1px solid #e5e5e5;
+}
+
+.grid-table {
+    table-layout: fixed;
+    width: 100%;
+}
+
+/* ─── Column Widths ───────────────────────────────────────── */
+.col-name   { width: 35%; }
+.col-stage  { width: 25%; }
+.col-amount { width: 20%; }
+.col-close  { width: 20%; }
+
+/* ─── Cells ───────────────────────────────────────────────── */
+.cell {
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+    padding: 0.35rem 0.75rem;
+    min-height: 2.25rem;
+    vertical-align: middle;
+}
+
+.cell:hover {
+    background-color: #f3f3f3;
+}
+
+.cell-value {
+    line-height: 2rem;
+}
+
+.cell-amount .cell-value {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.cell-input {
+    margin: -4px 0;
+}
+
+/* ─── Row Flash Animation (CDC update) ────────────────────── */
+.row-flash {
+    animation: flashRow 1.5s ease-out;
+}
+
+@keyframes flashRow {
+    0%   { background-color: #d4edda; }
+    100% { background-color: transparent; }
+}
+
+/* ─── Stage Badges ────────────────────────────────────────── */
+.stage-won {
+    --sds-c-badge-color-background: #2e844a;
+    --sds-c-badge-text-color: #ffffff;
+}
+
+.stage-lost {
+    --sds-c-badge-color-background: #ba0517;
+    --sds-c-badge-text-color: #ffffff;
+}
+
+.stage-open {
+    --sds-c-badge-color-background: #0176d3;
+    --sds-c-badge-text-color: #ffffff;
+}
+
+/* ─── Live Indicator Dot ──────────────────────────────────── */
+.live-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #2e844a;
+    margin-left: 6px;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.3; }
+}
+
+/* ─── CDC Toast ───────────────────────────────────────────── */
+.cdc-toast {
+    position: fixed;
+    bottom: 1rem;
+    right: 1rem;
+    z-index: 10000;
+    min-width: 300px;
+    animation: slideIn 0.3s ease-out;
+    border-radius: 0.25rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+@keyframes slideIn {
+    from { transform: translateY(100%); opacity: 0; }
+    to   { transform: translateY(0); opacity: 1; }
+}
+
+/* ─── Scrollbar Styling ───────────────────────────────────── */
+.grid-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+.grid-container::-webkit-scrollbar-thumb {
+    background-color: #c9c9c9;
+    border-radius: 4px;
+}
+
+.grid-container::-webkit-scrollbar-thumb:hover {
+    background-color: #a0a0a0;
+}
